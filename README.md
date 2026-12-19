@@ -2,8 +2,10 @@
 
 # AP Shield
 
-**Status: phase 1 built and benchmarked (2026-12-19). Public MIT
-repo and PyPI package (`apshield`); the paid monitoring layer is
+**Status: phase 1 built and benchmarked (2026-12-19), plus the
+local monitoring agent (`apshield monitor` / `apshield watch`)
+built on top of it. Public MIT repo and PyPI package (`apshield`);
+the paid monitoring layer (ERP connectors, hosted console) is
 designed only and stays off until after the author's move to
 India.**
 
@@ -26,7 +28,8 @@ and fully covered, 1 BLOCK-tier findings, 2 NOT COVERED classes,
 3 could not run (plain error, never a traceback).
 
 Measured results (our own numbers, synthetic corpus):
-**63 unit tests, all passing. Benchmark (381 planted cases across
+**75 unit tests, all passing (63 scanner + 12 monitoring agent).
+Benchmark (381 planted cases across
 6 generated ledgers): DET-1 precision 100% and recall 100%
 (100/100), DET-2 BLOCK precision 100% (40/40) and FLAG recall
 100% (60/60), DET-3 and DET-4 pattern recall 100% (30/30 each),
@@ -42,10 +45,43 @@ error) is kept in the round history there. Synthetic numbers
 prove the machinery, not the market — the market test is the
 3-firm pilot in `docs/PROVE_OR_KILL.md`, not yet run.
 
+## The monitoring agent (local, built)
+
+`apshield monitor <inbox-dir> [--state DIR]` runs one agent cycle
+over a folder of CSV exports — file names carry the role
+(`invoice…`, `vendor…`, `payment…`, `change…`). Each cycle scans
+the exports that are new or changed, and keeps a persistent
+ledger in the state dir (default `<inbox>/.apshield-state`) of
+every invoice ever seen, so duplicates are caught **across
+batches**, not just within one file: cross-batch DET-1/DET-2
+matches are labelled as cross-batch in the report, with the same
+gates, tiers and must-NOT-flag suppressions as the within-scan
+classes. A cycle writes a report (text + JSON, in
+`<state>/reports/`): new findings by tier, cross-batch matches,
+the coverage statement (classes without inputs still report NOT
+COVERED), and the open-items list.
+
+For every open finding the agent writes an **evidence-request
+draft** into `<state>/outbox/` — a plain text file naming the
+rows, the pattern, and exactly which document would clear it
+(PO, goods receipt, vendor confirmation). Drafts only: nothing
+is sent anywhere; there is no network code. Findings stay open
+across cycles until a human closes them in a resolutions file
+(`<state>/resolutions.csv`: `finding_id,resolution,by,date`) —
+the agent records the decision and the decider, and never closes
+anything itself. Items open more than 14 days are listed as
+overdue in the cycle report. `apshield watch <inbox-dir>
+[--interval SECONDS]` polls the inbox and runs a cycle whenever
+files change (Ctrl-C stops it). Monitor exit codes mirror the
+scanner's: 1 = new BLOCK-tier findings this cycle, 2 = NOT
+COVERED classes in this cycle's scans, 0 = nothing new (including
+a no-op cycle), 3 = could not run.
+
 Not built: the paid monitoring layer (Tally connector, pre-run
-hold recommendations, out-of-band verification workflow) — phase
-4, design only in `docs/MONETIZATION.md`, switched on only after
-the builder's move to India.
+hold queue inside a payment run, hosted console) — phase 4,
+design only in `docs/MONETIZATION.md`, switched on only after
+the builder's move to India. The local agent above is its
+offline precursor over CSV drops, not the paid product.
 
 AP Shield is the planned third agentic build in the portfolio
 (after FabReady and SkillSentry): an agent that sits before payment

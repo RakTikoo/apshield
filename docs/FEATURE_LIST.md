@@ -7,12 +7,16 @@ removes. An item that cannot name its pain is cut or marked
 **speculative**. Breadth is the goal; usefulness is the filter.
 
 Phases: **next** (phase 1–2: the free scanner + benchmark + pilot) ·
-**later** (designed, sequenced after the wedge proves) · **hosted-layer**
+**later** (designed, sequenced after the wedge proves) · **built-local**
+(built, running on the firm's own machine in the free core's world —
+not the hosted layer, nothing monetised) · **hosted-layer**
 (paid layer, design only — H-1B gate: nothing monetised, advertised,
 or launched now; switch-on only after the India move, and only when
 the preconditions in docs/MONETIZATION.md are met) · **speculative**
-(named, unproven, kept honest). Nothing is **built** yet — this repo
-is spec phase, and no item below claims otherwise.
+(named, unproven, kept honest). Status as of 2026-12-19: the phase-1
+scanner is built (the **next** items), and the local monitoring agent
+is built (item 27, **built-local**); everything marked
+**hosted-layer** remains design only.
 
 Grounding: SPEC.md, docs/DETECTION_CLASSES.md, docs/ARCHITECTURE.md,
 docs/BENCHMARK.md, docs/PROVE_OR_KILL.md, docs/MONETIZATION.md, and
@@ -250,9 +254,35 @@ patterns and rows, never people.
   asset named in SPEC.md §8. Liability-reviewed before any
   reliance is sold (MONETIZATION.md precondition 1).
 
-## 6. Monitoring and connectors (paid layer)
+## 6. Monitoring and connectors
 
-### 27. Tally connector — **hosted-layer**
+### 27. Local monitoring agent over CSV drops — **built-local**
+- **Pain:** a one-off cleanup decays within a quarter (item 5's
+  pain), and the duplicate that arrives split across two monthly
+  exports is invisible to every single scan — no scan ever sees
+  both halves. The ERP connectors below are hosted-layer, so a
+  firm that already exports on a schedule has nothing that
+  *remembers*.
+- **Why:** `apshield monitor <inbox>` runs one agent cycle over a
+  folder of exports: it scans what changed, keeps a persistent
+  ledger of every invoice ever seen, and catches DET-1/DET-2
+  duplicates *across* batches (labelled cross-batch in the
+  report, never merged silently into within-scan findings). Each
+  cycle writes a report — new findings by tier, cross-batch
+  matches, the coverage statement, and the open-items list — and
+  an evidence-request draft per open finding into a local outbox
+  (drafts only; a human reviews and sends; there is no network
+  code). Findings stay open across cycles until a human closes
+  them in a resolutions file (`finding_id,resolution,by,date` —
+  the local form of SPEC.md §3 step 5's decision record); items
+  open more than 14 days are listed as overdue. `apshield watch`
+  polls the inbox and runs cycles as files change. This is the
+  local precursor of the paid monitoring layer, not the hosted
+  product: no ERP connector, no hold queue inside a payment run,
+  no telemetry, and the same boundaries as the scanner — it
+  never pays, approves, or releases anything.
+
+### 28. Tally connector — **hosted-layer**
 - **Pain:** Tally's huge mid-market base is served by no US AP
   vendor; those firms' only "integration" is a human exporting
   spreadsheets and forgetting.
@@ -260,7 +290,7 @@ patterns and rows, never people.
   read-only sync on the customer's own network, detection before
   every payment run.
 
-### 28. Pre-payment-run hold queue — **hosted-layer**
+### 29. Pre-payment-run hold queue — **hosted-layer**
 - **Pain:** post-payment recovery is slow, embarrassing, and
   often partial; the only cheap moment to stop a bad payment is
   the run it is sitting in.
@@ -268,21 +298,21 @@ patterns and rows, never people.
   finance head clears or confirms in minutes, with the decision
   written to the audit trail; AP Shield itself releases nothing.
 
-### 29. NetSuite connector — **hosted-layer**
+### 30. NetSuite connector — **hosted-layer**
 - **Pain:** US mid-market firms on NetSuite are quoted enterprise
   suite money (Coupa/Medius) for a duplicate/fraud check, or go
   without.
 - **Why:** second connector, where the USD pricing anchor
   (MONETIZATION.md) applies; same on-network agent, same trail.
 
-### 30. QuickBooks / Sage / Zoho Books connectors — **later**
+### 31. QuickBooks / Sage / Zoho Books connectors — **later**
 - **Pain:** the free scanner proves value on these systems'
   exports, then the firm asks "can it just watch?" — a no at
   that moment hands the customer to whoever says yes.
 - **Why:** connector order follows pilot demand, not ambition;
   the CSV path stays supported forever for everyone else.
 
-### 31. Approval-threshold configuration from the ERP — **later**
+### 32. Approval-threshold configuration from the ERP — **later**
 - **Pain:** DET-3 is useless with a guessed threshold and
   annoying with a hand-typed one that drifts from the real
   approval matrix.
@@ -292,7 +322,7 @@ patterns and rows, never people.
 
 ## 7. Channel and multi-client
 
-### 32. CA / accounting-firm multi-client console — **hosted-layer**
+### 33. CA / accounting-firm multi-client console — **hosted-layer**
 - **Pain:** a CA sees the same duplicate patterns across 30
   client books and has no tool that works across all of them;
   each client's check is a manual favour.
@@ -300,14 +330,14 @@ patterns and rows, never people.
   cross-client views — the channel the research identifies as
   this segment's real distribution.
 
-### 33. Client-ready quarterly hygiene report — **hosted-layer**
+### 34. Client-ready quarterly hygiene report — **hosted-layer**
 - **Pain:** CAs need something to *show* for the check at
   renewal time; an unshown control is an unbilled control.
 - **Why:** per-client report (checks run, findings, decisions,
   money protected) generated from the audit trail — the CA's
   evidence of value, the firm's evidence of control.
 
-### 34. Anonymised benchmark findings ("state of duplicates") — **later**
+### 35. Anonymised benchmark findings ("state of duplicates") — **later**
 - **Pain:** a firm cannot tell whether its 0.4% duplicate rate
   is good or terrible, so it cannot prioritise fixing it.
 - **Why:** opt-in, aggregate-only publication of duplicate-rate
@@ -317,7 +347,7 @@ patterns and rows, never people.
 
 ## 8. Data asset and tuning
 
-### 35. Labelled outcome dataset — **hosted-layer**
+### 36. Labelled outcome dataset — **hosted-layer**
 - **Pain:** generic thresholds false-flag retainers in one
   industry and miss splits in another; without outcomes, tuning
   is folklore.
@@ -327,7 +357,7 @@ patterns and rows, never people.
   changes from it, but a human ships them and the benchmark
   re-runs (the demarcation holds).
 
-### 36. Firm-specific legitimate-pattern memory — **later**
+### 37. Firm-specific legitimate-pattern memory — **later**
 - **Pain:** the tool that flags the same legitimate quarterly
   pattern four times gets muted by the fifth.
 - **Why:** a human-confirmed legitimate pattern (this vendor,
@@ -339,7 +369,7 @@ patterns and rows, never people.
 
 ## 9. Speculative (named, unproven)
 
-### 37. Payment-rail confirmation-of-payee network — **speculative**
+### 38. Payment-rail confirmation-of-payee network — **speculative**
 - **Pain:** name-checking a payee is a solved problem inside UK
   banking (CoP) and an unsolved one across most other rails.
 - **Why it might matter:** if AP Shield's verification registry
@@ -349,7 +379,7 @@ patterns and rows, never people.
   the current design, and claiming it now would be exactly the
   overclaim this portfolio doesn't make.
 
-### 38. Invoice-receipt BEC inbox watch — **speculative**
+### 39. Invoice-receipt BEC inbox watch — **speculative**
 - **Pain:** the fake invoice and the bank-change email arrive in
   the AP inbox days before the data shows anything; the earliest
   signal lives in email, not in the ledger.

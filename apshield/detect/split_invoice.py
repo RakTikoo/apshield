@@ -15,7 +15,6 @@ from ..resolve import Resolution
 from .common import invoice_evidence
 
 MIN_UNDER_FRACTION = 0.4   # an amount below 40% of the threshold is not "just under" it
-MAX_SUM_MULTIPLE = 2.5     # a cluster summing past 2.5x the threshold is a different shape
 
 
 def _thresholds_minor(data: ScanData) -> list[int]:
@@ -90,7 +89,7 @@ def run(data: ScanData, resolution: Resolution) -> ClassResult:
                 if len(window_rows) < 3:
                     continue
                 total = sum(r.amount_minor or 0 for r in window_rows)
-                if threshold < total <= MAX_SUM_MULTIPLE * threshold:
+                if total > threshold:
                     emit(entity_id, window_rows, threshold, "rolling 7-day window")
             # Same-PO pairs crossing the threshold.
             by_po: dict[str, list[InvoiceRow]] = defaultdict(list)
@@ -102,6 +101,6 @@ def run(data: ScanData, resolution: Resolution) -> ClassResult:
                             if r.amount_minor is not None and r.amount_minor < threshold]
                 if len(under_po) >= 2:
                     total = sum(r.amount_minor or 0 for r in under_po)
-                    if threshold < total <= MAX_SUM_MULTIPLE * threshold:
+                    if total > threshold:
                         emit(entity_id, under_po, threshold, f"shared PO {po_rows[0].po_ref}")
     return result

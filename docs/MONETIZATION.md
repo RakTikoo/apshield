@@ -97,8 +97,8 @@ threat; the survival argument has four legs, each falsifiable:
    budget lines with their own history (recovery audits predate
    cards-as-distribution by decades). AP Shield sells to the
    person who owns the loss.
-4. **The verification asset compounds outside any bundle.** Bank
-   -detail changes verified out-of-band, recorded once and reused,
+4. **The verification asset compounds outside any bundle.**
+   Bank-detail changes verified out-of-band, recorded once and reused,
    become a dataset no single-rail bundle assembles across its
    competitors' rails.
 

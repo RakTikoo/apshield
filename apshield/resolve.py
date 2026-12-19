@@ -123,6 +123,7 @@ def resolve_vendors(data: ScanData) -> Resolution:
         res.entity_label[entity_id] = records[min(group)].name_raw
         for i in group:
             entity_ids[i] = entity_id
+            records[i].entity_id = entity_id
             res.entity_of_record[id(records[i])] = entity_id
             res.table.append({
                 "vendor_key": records[i].vendor_key,

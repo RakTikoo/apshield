@@ -2,6 +2,16 @@
 [--changes C] [--config config.json] [--mapping mapping.json]
 [--profile generic|tally] [--threshold AMOUNT ...] [--out DIR]
 
+       apshield monitor <inbox-dir> [--state DIR] [--outbox DIR]
+[--resolutions FILE] (same --config/--mapping/--profile/--threshold)
+       apshield watch <inbox-dir> [--interval SECONDS] (monitor opts)
+
+monitor runs one agent cycle over an inbox of CSV exports (file
+names carry the role: invoice / vendor / payment / change); watch
+polls the inbox and runs cycles as files change. The agent keeps a
+ledger in the state dir (default <inbox>/.apshield-state) - see
+apshield/monitor.py.
+
 Exit codes: 0 = ran, no BLOCK-tier findings, full coverage;
 1 = BLOCK-tier findings present; 2 = ran with NOT COVERED classes;
 3 = could not run (missing or unreadable input) - a plain error,
@@ -15,7 +25,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import detect
+from . import detect, monitor
 from .errors import IngestError
 from .ingest import load_mapping_file, load_scan
 from .report import build_report, exit_code, render_json, render_text
@@ -39,32 +49,44 @@ def _load_config(path: str | None) -> dict:
     return data
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="apshield")
-    sub = parser.add_subparsers(dest="command", required=True)
-    scan = sub.add_parser("scan", help="scan CSV payables exports, offline")
-    scan.add_argument("invoices", help="invoices CSV (required)")
-    scan.add_argument("--vendors", help="vendor master CSV")
-    scan.add_argument("--payments", help="payments CSV")
-    scan.add_argument("--changes", help="vendor change-history CSV (gates DET-4)")
-    scan.add_argument("--config", help="JSON config (thresholds, windows, sizes)")
-    scan.add_argument("--mapping", help="JSON column-mapping overrides")
-    scan.add_argument("--profile", choices=["generic", "tally"], default="generic",
-                      help="export profile (tally: Tally day-book / purchase "
-                           "register shapes, Debit/Credit amount pair)")
-    scan.add_argument("--threshold", type=float, action="append", default=[],
-                      help="approval threshold in major units (repeatable); "
-                           "required for DET-3")
-    scan.add_argument("--out", help="directory to write report.txt and report.json")
-    args = parser.parse_args(argv)
+def _prepare(args) -> tuple[dict, dict]:
+    """Config + mapping overrides, shared by scan / monitor / watch."""
+    config = _load_config(args.config)
+    if args.threshold:
+        config["thresholds"] = args.threshold
+    if args.profile == "tally" and "date_formats" not in config:
+        config["date_formats"] = TALLY_DATE_FORMATS
+    overrides = load_mapping_file(Path(args.mapping)) if args.mapping else {}
+    return config, overrides
 
+
+def _add_scan_options(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--config", help="JSON config (thresholds, windows, sizes)")
+    parser.add_argument("--mapping", help="JSON column-mapping overrides")
+    parser.add_argument("--profile", choices=["generic", "tally"], default="generic",
+                        help="export profile (tally: Tally day-book / purchase "
+                             "register shapes, Debit/Credit amount pair)")
+    parser.add_argument("--threshold", type=float, action="append", default=[],
+                        help="approval threshold in major units (repeatable); "
+                             "required for DET-3")
+
+
+def _add_monitor_options(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("inbox", help="directory of CSV exports (file names "
+                                      "carry the role: invoice/vendor/payment/change)")
+    parser.add_argument("--state", help="state directory (default: "
+                                        "<inbox>/.apshield-state)")
+    parser.add_argument("--outbox", help="evidence-draft directory "
+                                         "(default: <state>/outbox)")
+    parser.add_argument("--resolutions", help="resolutions CSV "
+                                              "(default: <state>/resolutions.csv, "
+                                              "else <inbox>/resolutions.csv)")
+    _add_scan_options(parser)
+
+
+def _run_scan(args) -> int:
     try:
-        config = _load_config(args.config)
-        if args.threshold:
-            config["thresholds"] = args.threshold
-        if args.profile == "tally" and "date_formats" not in config:
-            config["date_formats"] = TALLY_DATE_FORMATS
-        overrides = load_mapping_file(Path(args.mapping)) if args.mapping else {}
+        config, overrides = _prepare(args)
         data = load_scan(
             Path(args.invoices),
             Path(args.vendors) if args.vendors else None,
@@ -91,6 +113,72 @@ def main(argv: list[str] | None = None) -> int:
     else:
         print(text, end="")
     return exit_code(report)
+
+
+def _monitor_kwargs(args) -> tuple[Path, Path, dict]:
+    inbox = Path(args.inbox)
+    state_dir = Path(args.state) if args.state else inbox / ".apshield-state"
+    config, overrides = _prepare(args)
+    kwargs: dict = {
+        "config": config,
+        "mapping_overrides": overrides,
+        "outbox_dir": Path(args.outbox) if args.outbox else None,
+        "resolutions_path": Path(args.resolutions) if args.resolutions else None,
+    }
+    return inbox, state_dir, kwargs
+
+
+def _run_monitor(args) -> int:
+    try:
+        inbox, state_dir, kwargs = _monitor_kwargs(args)
+        report, code = monitor.run_cycle(inbox, state_dir, **kwargs)
+    except IngestError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 3
+    if report.get("noop"):
+        print(f"apshield monitor: no changes since cycle {report['cycle']} "
+              f"({report['date']}); {report['open_findings']} open finding(s).")
+        return 0
+    print(monitor.render_cycle_text(report), end="")
+    report_name = f"cycle-{report['cycle']:04d}.txt"
+    print(f"Full report: {state_dir / 'reports' / report_name}")
+    return code
+
+
+def _run_watch(args) -> int:
+    try:
+        inbox, state_dir, kwargs = _monitor_kwargs(args)
+    except IngestError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 3
+    return monitor.watch(inbox, state_dir, interval=args.interval, **kwargs)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="apshield")
+    sub = parser.add_subparsers(dest="command", required=True)
+    scan = sub.add_parser("scan", help="scan CSV payables exports, offline")
+    scan.add_argument("invoices", help="invoices CSV (required)")
+    scan.add_argument("--vendors", help="vendor master CSV")
+    scan.add_argument("--payments", help="payments CSV")
+    scan.add_argument("--changes", help="vendor change-history CSV (gates DET-4)")
+    scan.add_argument("--out", help="directory to write report.txt and report.json")
+    _add_scan_options(scan)
+    mon = sub.add_parser("monitor", help="run one monitoring-agent cycle "
+                                         "over an inbox of CSV exports")
+    _add_monitor_options(mon)
+    wat = sub.add_parser("watch", help="poll an inbox and run monitor "
+                                       "cycles as exports change")
+    _add_monitor_options(wat)
+    wat.add_argument("--interval", type=float, default=30.0,
+                     help="poll interval in seconds (default 30)")
+    args = parser.parse_args(argv)
+
+    if args.command == "scan":
+        return _run_scan(args)
+    if args.command == "monitor":
+        return _run_monitor(args)
+    return _run_watch(args)
 
 
 if __name__ == "__main__":

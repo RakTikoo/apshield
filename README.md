@@ -1,3 +1,5 @@
+<p align="center"><img src="icon.png" width="140" alt=""></p>
+
 # AP Shield
 
 **Status: phase 1 built and benchmarked (2026-12-19). Public MIT

@@ -1,7 +1,11 @@
 # AP Shield
 
-**Status: phase 1 built and benchmarked locally (2026-12-19).
-Local repo only; not published, no push, no launch (H-1B gate).**
+**Status: phase 1 built and benchmarked (2026-12-19). Public MIT
+repo and PyPI package (`apshield`); the paid monitoring layer is
+designed only and stays off until after the author's move to
+India.**
+
+**Install:** `pip install apshield`
 
 Phase 1 is the free offline scanner: `apshield scan
 <invoices.csv> [--vendors vendors.csv] [--payments payments.csv]

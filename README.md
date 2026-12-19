@@ -1,8 +1,45 @@
 # AP Shield
 
-**Status: spec phase (2026-12-19). Nothing is built, nothing is
-published, no repo is public, nobody has been contacted. This is a
-local spec repository.**
+**Status: phase 1 built and benchmarked locally (2026-12-19).
+Local repo only; not published, no push, no launch (H-1B gate).**
+
+Phase 1 is the free offline scanner: `apshield scan
+<invoices.csv> [--vendors vendors.csv] [--payments payments.csv]
+[--changes changes.csv] [--threshold AMOUNT ...] [--out DIR]`,
+stdlib-only, no network code at all. All seven detection classes
+are implemented with their spec tiers and abstains: DET-1 exact
+duplicates, DET-2 fuzzy duplicates, DET-3 split invoices
+(FLAG-only; NOT COVERED until the firm configures its approval
+thresholds), DET-4 bank-detail changes (BLOCK; NOT COVERED in
+100% of runs without change-history input), DET-5 duplicate
+vendor masters, DET-6 statistical flags (FLAG-only), DET-7 BEC
+signals (FLAG-only, never an accusation). Column mapping covers
+common CSV exports including a Tally profile (`--profile tally`:
+Particulars / Vch No. / Debit-Credit shapes). Exit codes: 0 clean
+and fully covered, 1 BLOCK-tier findings, 2 NOT COVERED classes,
+3 could not run (plain error, never a traceback).
+
+Measured results (our own numbers, synthetic corpus):
+**63 unit tests, all passing. Benchmark (381 planted cases across
+6 generated ledgers): DET-1 precision 100% and recall 100%
+(100/100), DET-2 BLOCK precision 100% (40/40) and FLAG recall
+100% (60/60), DET-3 and DET-4 pattern recall 100% (30/30 each),
+DET-5 shared-identifier recall 100% (33/33), must-NOT-flag set
+(68 legitimate cases) 0 BLOCK and 0 FLAG findings, clean controls
+zero BLOCK and zero money at risk, reports byte-identical on
+re-run.** The adversarial evasion suite behaved exactly as
+pre-stated: 2 cases caught at the expected tier, 4 engineered
+escapes honestly missed and published as limits in
+`benchmarks/RESULTS.md`. Round 1's single miss (a corpus
+construction error in the weekend-posting plant, not an engine
+error) is kept in the round history there. Synthetic numbers
+prove the machinery, not the market — the market test is the
+3-firm pilot in `docs/PROVE_OR_KILL.md`, not yet run.
+
+Not built: the paid monitoring layer (Tally connector, pre-run
+hold recommendations, out-of-band verification workflow) — phase
+4, design only in `docs/MONETIZATION.md`, switched on only after
+the builder's move to India.
 
 AP Shield is the planned third agentic build in the portfolio
 (after FabReady and SkillSentry): an agent that sits before payment

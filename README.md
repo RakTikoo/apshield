@@ -23,12 +23,16 @@ thresholds), DET-4 bank-detail changes (BLOCK; NOT COVERED in
 vendor masters, DET-6 statistical flags (FLAG-only), DET-7 BEC
 signals (FLAG-only, never an accusation). Column mapping covers
 common CSV exports including a Tally profile (`--profile tally`:
-Particulars / Vch No. / Debit-Credit shapes). Exit codes: 0 clean
+Particulars / Vch No. / Debit-Credit shapes), a QuickBooks Online
+profile (`--profile quickbooks`: Bill No. / Line Amount shapes,
+month-first dates) and a Zoho Books profile (`--profile zoho`:
+Bill Number / Bill Status / Total (BCY) shapes — the amount is
+the bill total, never the Balance (BCY) still owed). Exit codes: 0 clean
 and fully covered, 1 BLOCK-tier findings, 2 NOT COVERED classes,
 3 could not run (plain error, never a traceback).
 
 Measured results (our own numbers, synthetic corpus):
-**75 unit tests, all passing (63 scanner + 12 monitoring agent).
+**86 unit tests, all passing (74 scanner + 12 monitoring agent).
 Benchmark (381 planted cases across
 6 generated ledgers): DET-1 precision 100% and recall 100%
 (100/100), DET-2 BLOCK precision 100% (40/40) and FLAG recall

@@ -1,6 +1,7 @@
 """CLI: apshield scan <invoices.csv> [--vendors V] [--payments P]
 [--changes C] [--config config.json] [--mapping mapping.json]
-[--profile generic|tally] [--threshold AMOUNT ...] [--out DIR]
+[--profile generic|tally|quickbooks|zoho]
+[--threshold AMOUNT ...] [--out DIR]
 
        apshield monitor <inbox-dir> [--state DIR] [--outbox DIR]
 [--resolutions FILE] (same --config/--mapping/--profile/--threshold)
@@ -36,6 +37,25 @@ TALLY_DATE_FORMATS = [
     "%d-%m-%Y", "%Y/%m/%d", "%m/%d/%Y",
 ]
 
+# QuickBooks Online writes dates month-first (MM/DD/YYYY).
+QUICKBOOKS_DATE_FORMATS = [
+    "%m/%d/%Y", "%Y-%m-%d", "%d-%b-%Y", "%d %b %Y", "%m-%d-%Y",
+    "%Y/%m/%d", "%d/%m/%Y",
+]
+
+# Zoho Books writes dates in the organisation's format, day-first
+# in its home markets (DD/MM/YYYY, DD-MMM-YYYY).
+ZOHO_DATE_FORMATS = [
+    "%d/%m/%Y", "%d-%b-%Y", "%d-%b-%y", "%d %b %Y", "%Y-%m-%d",
+    "%d-%m-%Y", "%Y/%m/%d",
+]
+
+PROFILE_DATE_FORMATS = {
+    "tally": TALLY_DATE_FORMATS,
+    "quickbooks": QUICKBOOKS_DATE_FORMATS,
+    "zoho": ZOHO_DATE_FORMATS,
+}
+
 
 def _load_config(path: str | None) -> dict:
     if not path:
@@ -54,8 +74,9 @@ def _prepare(args) -> tuple[dict, dict]:
     config = _load_config(args.config)
     if args.threshold:
         config["thresholds"] = args.threshold
-    if args.profile == "tally" and "date_formats" not in config:
-        config["date_formats"] = TALLY_DATE_FORMATS
+    formats = PROFILE_DATE_FORMATS.get(args.profile)
+    if formats and "date_formats" not in config:
+        config["date_formats"] = formats
     overrides = load_mapping_file(Path(args.mapping)) if args.mapping else {}
     return config, overrides
 
@@ -63,9 +84,15 @@ def _prepare(args) -> tuple[dict, dict]:
 def _add_scan_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--config", help="JSON config (thresholds, windows, sizes)")
     parser.add_argument("--mapping", help="JSON column-mapping overrides")
-    parser.add_argument("--profile", choices=["generic", "tally"], default="generic",
+    parser.add_argument("--profile",
+                        choices=["generic", "tally", "quickbooks", "zoho"],
+                        default="generic",
                         help="export profile (tally: Tally day-book / purchase "
-                             "register shapes, Debit/Credit amount pair)")
+                             "register shapes, Debit/Credit amount pair; "
+                             "quickbooks: QuickBooks Online bills exports, "
+                             "Line Amount column, month-first dates; "
+                             "zoho: Zoho Books bills exports, Total (BCY) "
+                             "amount column)")
     parser.add_argument("--threshold", type=float, action="append", default=[],
                         help="approval threshold in major units (repeatable); "
                              "required for DET-3")

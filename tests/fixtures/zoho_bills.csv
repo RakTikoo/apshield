@@ -1,0 +1,4 @@
+Bill Date,Bill Number,Vendor Name,Bill Status,Currency Code,Purchase Order,Due Date,Total (BCY),Balance (BCY)
+05/01/2026,ZB-1042,ABC Traders,open,INR,PO-778,04/02/2026,"12,500.00","12,500.00"
+05/01/2026,ZB-1042,ABC Traders,open,INR,PO-778,04/02/2026,"12,500.00","12,500.00"
+12/01/2026,ZB-1051,Shree Packaging,partially_paid,INR,PO-781,11/02/2026,"8,000.00","3,000.00"

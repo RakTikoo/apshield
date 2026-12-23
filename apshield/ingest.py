@@ -1,11 +1,11 @@
 """CSV ingest: explicit column mapping, never a silent guess.
 
-Two shipped profiles (generic, tally) map common export headers to
-canonical fields; a firm may override with a mapping file. A file
-that lacks the columns a role needs fails cleanly (IngestError)
-for required roles, or marks classes NOT COVERED for optional
-ones. Bank accounts are masked at ingest: the scanner keeps only
-the last 4 plus a salted hash.
+Four shipped profiles (generic, tally, quickbooks, zoho) map
+common export headers to canonical fields; a firm may override
+with a mapping file. A file that lacks the columns a role needs
+fails cleanly (IngestError) for required roles, or marks classes
+NOT COVERED for optional ones. Bank accounts are masked at
+ingest: the scanner keeps only the last 4 plus a salted hash.
 """
 
 from __future__ import annotations
@@ -40,11 +40,13 @@ ALIASES: dict[str, dict[str, list[str]]] = {
         "date": ["date", "invoicedate", "billdate", "vchdate", "voucherdate",
                  "docdate"],
         "amount": ["amount", "total", "invoiceamount", "billamount",
-                   "grandtotal", "netamount", "value"],
+                   "grandtotal", "netamount", "value", "lineamount",
+                   "totalbcy"],
         "debit": ["debit", "debitamount", "dramount"],
         "credit": ["credit", "creditamount", "cramount"],
-        "currency": ["currency", "curr", "ccy"],
-        "status": ["status", "invoicestatus", "paymentstatus"],
+        "currency": ["currency", "curr", "ccy", "currencycode"],
+        "status": ["status", "invoicestatus", "paymentstatus",
+                   "billstatus"],
         "po_ref": ["po", "poref", "ponumber", "pono", "poreference",
                    "purchaseorder", "orderno", "orderreference"],
         "period_from": ["periodfrom", "servicefrom", "fromdate", "startdate"],
@@ -55,7 +57,7 @@ ALIASES: dict[str, dict[str, list[str]]] = {
                          "challan", "challanno", "docketno"],
         "payment_date": ["paymentdate", "paiddate", "paydate"],
         "part_payment": ["partpayment", "ispartpayment", "partial"],
-        "marker": ["marker", "notes", "narration", "remarks"],
+        "marker": ["marker", "notes", "narration", "remarks", "memo"],
     },
     "vendors": {
         "vendor_key": ["vendorkey", "vendorid", "vendorcode", "code", "id",
@@ -97,7 +99,15 @@ ALIASES: dict[str, dict[str, list[str]]] = {
 # Tally exports put the party name in "Particulars" and the voucher
 # number in "Vch No." - both are in the alias lists above; the tally
 # profile additionally treats a Debit/Credit pair as the amount.
-PROFILES = ("generic", "tally")
+# QuickBooks Online bills exports carry the amount in "Line Amount"
+# (Bill No. / Vendor / Bill Date / Memo are the other headers) and
+# write dates month-first. Zoho Books bills exports carry the
+# amount in "Total (BCY)" - never "Balance (BCY)", which is only
+# what is still owed - with "Bill Status" and "Currency Code"
+# headers. All of those headers are in the alias lists above; the
+# quickbooks and zoho profiles additionally set the date formats
+# each system writes (see cli.py).
+PROFILES = ("generic", "tally", "quickbooks", "zoho")
 
 
 def _header_key(header: str) -> str:

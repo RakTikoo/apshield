@@ -1,0 +1,5 @@
+Bill No,Vendor,Bill Date,Due Date,Terms,Location,Memo,Account,Line Amount,Line Description
+INV-2041,Office Supplies Inc,01/05/2026,02/04/2026,Net 30,,Monthly stationery order,Office Supplies,1250.00,Printer paper and toner
+INV-2041,Office Supplies Inc,01/05/2026,02/04/2026,Net 30,,Monthly stationery order,Office Supplies,1250.00,Printer paper and toner
+INV-2057,Cloud Hosting Co,01/12/2026,02/11/2026,Net 30,,January hosting,Hosting,899.00,App servers
+INV-2063,City Courier Services,01/20/2026,02/19/2026,Net 15,,Document deliveries,Courier,240.50,Same-day parcels

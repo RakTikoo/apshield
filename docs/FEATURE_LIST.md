@@ -46,10 +46,11 @@ patterns and rows, never people.
 - **Pain:** "export to CSV" hides a dozen different column shapes;
   a wrong amount-column guess makes the whole report worthless
   and nobody notices until a number looks wrong in a meeting.
-- **Why:** shipped, confirmed-on-first-run mappings for Tally,
-  QuickBooks, Sage, NetSuite, SAP B1 and Zoho Books exports, with
-  the mapping printed in the report header so a wrong mapping is
-  visible, not silent.
+- **Why:** shipped, confirmed-on-first-run mappings for the
+  common exports — Tally, QuickBooks Online and Zoho Books
+  mappings ship today; Sage, NetSuite and SAP B1 are still to
+  come — with the mapping printed in the report header so a wrong
+  mapping is visible, not silent.
 
 ### 3. Money-at-risk summary in the firm's own currency — **next**
 - **Pain:** a list of 40 duplicate pairs does not move a CFO; one

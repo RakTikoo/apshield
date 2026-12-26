@@ -1,6 +1,6 @@
 """CLI: apshield scan <invoices.csv> [--vendors V] [--payments P]
 [--changes C] [--config config.json] [--mapping mapping.json]
-[--profile generic|tally|quickbooks|zoho]
+[--profile generic|tally|quickbooks|zoho|xero]
 [--threshold AMOUNT ...] [--out DIR]
 
        apshield monitor <inbox-dir> [--state DIR] [--outbox DIR]
@@ -50,10 +50,18 @@ ZOHO_DATE_FORMATS = [
     "%d-%m-%Y", "%Y/%m/%d",
 ]
 
+# Xero bills exports write dates in the organisation's format,
+# day-first in its home markets (DD/MM/YYYY, DD-MMM-YYYY).
+XERO_DATE_FORMATS = [
+    "%d/%m/%Y", "%d-%b-%Y", "%d-%b-%y", "%d %b %Y", "%Y-%m-%d",
+    "%d-%m-%Y", "%Y/%m/%d",
+]
+
 PROFILE_DATE_FORMATS = {
     "tally": TALLY_DATE_FORMATS,
     "quickbooks": QUICKBOOKS_DATE_FORMATS,
     "zoho": ZOHO_DATE_FORMATS,
+    "xero": XERO_DATE_FORMATS,
 }
 
 
@@ -85,14 +93,16 @@ def _add_scan_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--config", help="JSON config (thresholds, windows, sizes)")
     parser.add_argument("--mapping", help="JSON column-mapping overrides")
     parser.add_argument("--profile",
-                        choices=["generic", "tally", "quickbooks", "zoho"],
+                        choices=["generic", "tally", "quickbooks", "zoho",
+                                 "xero"],
                         default="generic",
                         help="export profile (tally: Tally day-book / purchase "
                              "register shapes, Debit/Credit amount pair; "
                              "quickbooks: QuickBooks Online bills exports, "
                              "Line Amount column, month-first dates; "
                              "zoho: Zoho Books bills exports, Total (BCY) "
-                             "amount column)")
+                             "amount column; xero: Xero bills exports, "
+                             "Contact / Invoice Number / Total shapes)")
     parser.add_argument("--threshold", type=float, action="append", default=[],
                         help="approval threshold in major units (repeatable); "
                              "required for DET-3")

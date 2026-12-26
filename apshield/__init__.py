@@ -5,7 +5,7 @@ patterns with evidence and a human decides. No network code exists
 in this package.
 """
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 
 CLAIM_LINE = (
     "A clean result means no patterns were found in what was "

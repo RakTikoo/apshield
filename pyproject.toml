@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "apshield"
-version = "0.2.0"
+version = "0.2.1"
 description = "Offline, deterministic accounts-payable scanner: duplicate invoices, duplicate vendor masters, split invoices, unverified bank-detail changes, statistical flags and BEC signals — with evidence, never accusations."
 readme = "README.md"
 license = { text = "MIT" }

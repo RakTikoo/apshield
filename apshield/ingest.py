@@ -1,6 +1,6 @@
 """CSV ingest: explicit column mapping, never a silent guess.
 
-Four shipped profiles (generic, tally, quickbooks, zoho) map
+Five shipped profiles (generic, tally, quickbooks, zoho, xero) map
 common export headers to canonical fields; a firm may override
 with a mapping file. A file that lacks the columns a role needs
 fails cleanly (IngestError) for required roles, or marks classes
@@ -33,7 +33,8 @@ from .normalise import (
 ALIASES: dict[str, dict[str, list[str]]] = {
     "invoices": {
         "vendor": ["vendor", "vendorname", "supplier", "suppliername", "party",
-                   "partyname", "particulars", "vendorid", "vendorcode"],
+                   "partyname", "particulars", "vendorid", "vendorcode",
+                   "contact", "contactname"],
         "invoice_no": ["invoiceno", "invoicenumber", "billno", "billnumber",
                        "vchno", "voucherno", "documentno", "docno", "invno",
                        "invoiceref", "reference", "refno"],
@@ -104,10 +105,13 @@ ALIASES: dict[str, dict[str, list[str]]] = {
 # write dates month-first. Zoho Books bills exports carry the
 # amount in "Total (BCY)" - never "Balance (BCY)", which is only
 # what is still owed - with "Bill Status" and "Currency Code"
-# headers. All of those headers are in the alias lists above; the
-# quickbooks and zoho profiles additionally set the date formats
-# each system writes (see cli.py).
-PROFILES = ("generic", "tally", "quickbooks", "zoho")
+# headers. Xero bills exports name the supplier "Contact" and carry
+# the bill amount in "Total" (never "Amount Due", which is only what
+# is still owed) with "Invoice Number" / "Invoice Date" / "Status".
+# All of those headers are in the alias lists above; the quickbooks,
+# zoho and xero profiles additionally set the date formats each
+# system writes (see cli.py).
+PROFILES = ("generic", "tally", "quickbooks", "zoho", "xero")
 
 
 def _header_key(header: str) -> str:

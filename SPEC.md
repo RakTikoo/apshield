@@ -169,11 +169,10 @@ The pick is **Tally**, for stated reasons:
   into, and it is Oracle's home turf: NetSuite can bundle
   bank-detail verification into its own payments stack and controls
   the partner/app channel we'd depend on.
-- **Builder position.** At switch-on the builder is India-based:
-  IST support hours, INR pricing, and the chartered-accountant (CA)
-  channel — the firms' own accountants, who run Tally all day — are
-  reachable in a way they are not for a US ERP. The research names
-  this India-cost/position advantage explicitly.
+- **Channel position.** The paid launch is planned around the
+  segment's own channels: INR pricing and the chartered-accountant
+  (CA) channel — the firms' own accountants, who run Tally all
+  day — are reachable in a way they are not for a US ERP.
 - **Standardised exports.** Tally's day-book / ledger exports are
   uniform enough that the free scanner's CSV mapping is written
   once, not per customer — the wedge and the first connector share
@@ -214,8 +213,8 @@ anchor applies.
 - **Phase 4 — paid monitoring (design only until switch-on):**
   Tally connector, pre-payment-run checks, hold recommendations,
   out-of-band verification workflow, decision audit trail. NetSuite
-  connector second. Hosted layer per docs/MONETIZATION.md; H-1B
-  gate: designed now, switched on only after the India move.
+  connector second. Hosted layer per docs/MONETIZATION.md; designed now,
+  planned for a later phase.
 
 ## 8. Moat (what compounds)
 

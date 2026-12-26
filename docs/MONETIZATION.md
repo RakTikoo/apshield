@@ -1,8 +1,8 @@
 # Monetization plan — designed now, switched on later
 
-**Status: DESIGN ONLY. Nothing is charged, advertised, or sold while
-the H-1B gate is on. The switch-on point is after the move to India
-(Feb–Mar 2027), with the business set up there first.**
+**Status: DESIGN ONLY. Nothing is charged, advertised, or sold for
+now. The switch-on point is a later phase, with the business set
+up first.**
 
 ## The split (open core)
 
@@ -148,12 +148,13 @@ paid layer is not built. That is stated now, not discovered later.
 
 ## Timeline
 
-1. **Now → India move:** build the scanner, run the benchmark,
+1. **Now → switch-on:** build the scanner, run the benchmark,
    run the prove-or-kill pilot (free), waitlist only. No prices
    shown publicly, no payment links, no sales.
-2. **Switch-on (post-move, entity + payment rails in place):**
+2. **Switch-on (a later phase, entity + payment rails in place):**
    Tally monitoring launches first (the proven wedge's segment),
    INR + USD pricing set from pilot data, on the shared portfolio
-   chassis; costs bought at India pricing where offered.
+   chassis; costs bought at the lowest regional pricing where
+   offered.
 3. **After first paying cohort:** NetSuite connector, CA
    multi-client console, recovery-scan outcome option.

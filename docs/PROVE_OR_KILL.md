@@ -22,7 +22,7 @@ three conversations — not a platform.
    accountant communities, direct asks to finance heads in the
    builder's network. Recruitment is public-facing → drafted
    locally, sent only on Rakshit's go-ahead, approval count stated.
-   No advertising, no paid promotion (H-1B gate).
+   No advertising, no paid promotion.
 3. **Each firm runs the scanner itself**, on its own machine, on
    its last 12 months of payables exports. AP Shield's side never
    receives the firm's data — not "for privacy," but *at all*:
@@ -38,7 +38,7 @@ three conversations — not a platform.
    answer, the amount they'd counter with (INR answers recorded
    as given, not converted away), and the reason are recorded
    verbatim. This is a question, not a pitch: no prices are live,
-   nothing is for sale (H-1B gate), and the firm is told so.
+   nothing is for sale yet, and the firm is told so.
 
 ## Kill criteria (any one kills)
 

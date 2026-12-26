@@ -10,9 +10,9 @@ Phases: **next** (phase 1–2: the free scanner + benchmark + pilot) ·
 **later** (designed, sequenced after the wedge proves) · **built-local**
 (built, running on the firm's own machine in the free core's world —
 not the hosted layer, nothing monetised) · **hosted-layer**
-(paid layer, design only — H-1B gate: nothing monetised, advertised,
-or launched now; switch-on only after the India move, and only when
-the preconditions in docs/MONETIZATION.md are met) · **speculative**
+(paid layer, design only — nothing monetised, advertised,
+or launched now; switch-on is planned for a later phase, and
+only when the preconditions in docs/MONETIZATION.md are met) · **speculative**
 (named, unproven, kept honest). Status as of 2026-12-19: the phase-1
 scanner is built (the **next** items), and the local monitoring agent
 is built (item 27, **built-local**); everything marked

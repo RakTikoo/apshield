@@ -180,4 +180,5 @@ tests/           unit + adversarial suites
 
 Local building needs none. Any push, publication, pilot outreach,
 or pricing action is public-facing → Rakshit's go-ahead first, with
-the approval count stated beforehand. H-1B gate binds throughout.
+the approval count stated beforehand. The commercial
+layer stays designed-only throughout.

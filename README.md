@@ -6,8 +6,8 @@
 local monitoring agent (`apshield monitor` / `apshield watch`)
 built on top of it. Public MIT repo and PyPI package (`apshield`);
 the paid monitoring layer (ERP connectors, hosted console) is
-designed only and stays off until after the author's move to
-India.**
+designed only and stays off for now; it is planned for a
+later phase.**
 
 **Install:** `pip install apshield`
 
@@ -83,8 +83,8 @@ a no-op cycle), 3 = could not run.
 
 Not built: the paid monitoring layer (Tally connector, pre-run
 hold queue inside a payment run, hosted console) — phase 4,
-design only in `docs/MONETIZATION.md`, switched on only after
-the builder's move to India. The local agent above is its
+design only in `docs/MONETIZATION.md`, planned for a later
+phase. The local agent above is its
 offline precursor over CSV drops, not the paid product.
 
 AP Shield is the planned third agentic build in the portfolio
@@ -106,8 +106,7 @@ real firms' payables, the product stops there.
 starting on one ERP — Tally first (reasoning in SPEC.md §6),
 NetSuite second — with hold recommendations and an out-of-band
 vendor bank-detail verification workflow. Monetisation is designed
-now and switched on only after the builder's move to India
-(Feb–Mar 2027), per the portfolio's standing gate. Nothing here is
+now and planned for a later phase. Nothing here is
 for sale, advertised, or launched.
 
 ## Docs
